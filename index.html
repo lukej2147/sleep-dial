@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d16">
+<title>Sleep Dial v3</title>
+<style>
+:root{
+  --accent:#7c52ff;
+  --accent2:#b69bff;
+  --accent-dark:#4a28c9;
+  --wake:#ffbf59;
+  --wake-dark:#8e5a14;
+  --bg:#0a0c15;
+  --panel:#121521;
+  --panel-2:#1a1f2c;
+  --line:#2f3445;
+  --text:#f5f5fb;
+  --muted:#b9b8c8;
+  --good:#90b8ff;
+  --shadow:0 16px 40px rgba(0,0,0,.35);
+  --radius:20px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:
+  radial-gradient(circle at 80% 10%, rgba(130,100,255,.18), transparent 25%),
+  radial-gradient(circle at 20% 0%, rgba(130,100,255,.08), transparent 35%),
+  var(--bg);color:var(--text)}
+body{min-height:100vh}
+.app{max-width:460px;margin:0 auto;padding:18px 14px 28px;position:relative;overflow:hidden}
+.topbg{position:absolute;inset:0 0 auto 0;height:185px;z-index:0;pointer-events:none}
+.content{position:relative;z-index:1}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:2px}
+.header h1{font-size:clamp(22px,7vw,31px);line-height:1.08;letter-spacing:-.04em;margin:0 0 6px}
+.header p{margin:0;color:var(--muted);font-size:clamp(12px,3.4vw,15px);max-width:320px}
+.iconbtn{border:1px solid rgba(255,255,255,.14);background:rgba(20,20,35,.46);backdrop-filter: blur(6px);color:var(--text);width:38px;height:38px;border-radius:13px;display:grid;place-items:center;padding:0;cursor:pointer}
+.iconbtn svg{width:20px;height:20px}
+.dial-wrap{margin-top:10px;display:flex;justify-content:center}
+#dial{width:min(100%,360px);height:auto;touch-action:none;overflow:visible;user-select:none;-webkit-user-select:none}
+#dial .track{stroke:#363b4d;opacity:.9}
+#dial .arc-hit{stroke:transparent;stroke-width:34;fill:none;cursor:grab}
+#dial .sleep-arc{stroke:url(#sleepGrad);stroke-width:18;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(124,82,255,.42));cursor:grab}
+#dial .tick{stroke:#c7c6d4;opacity:.7}
+#dial .hour{fill:var(--text);font-weight:650;font-size:14px}
+#dial .hour.major{font-size:17px;font-weight:800}
+#dial .center-title{fill:var(--text);font-size:15px}
+#dial .center-value{fill:var(--accent2);font-size:68px;font-weight:800;letter-spacing:-3px;filter:drop-shadow(0 0 16px rgba(124,82,255,.22))}
+#dial .center-range{fill:#e8e7f5;font-size:13px}
+#dial .handle{cursor:grab}
+#dial .handle:active{cursor:grabbing}
+.dial-tip{margin-top:-2px;text-align:center;color:var(--muted);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.card{min-width:0;background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.10);box-shadow:var(--shadow);backdrop-filter: blur(8px);border-radius:16px;padding:11px 8px 10px;text-align:center}
+.card .label{display:flex;justify-content:center;gap:5px;align-items:center;color:#f3f2fb;font-size:12px;line-height:1.1;min-height:32px}
+.card .value{font-size:clamp(20px,6vw,28px);font-weight:800;letter-spacing:-.04em;margin-top:6px;white-space:nowrap}
+.card.bed .value{color:var(--accent2)}
+.card.wake .value{color:#ffd58d}
+.card.cycle .value{color:#90b8ff}
+.helper{margin-top:12px;background:rgba(124,82,255,.16);border:1px solid rgba(162,138,255,.28);border-radius:16px;padding:13px 14px;display:flex;gap:10px;align-items:flex-start;color:#ece9ff}
+.helper svg{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.helper p{margin:0;font-size:14px;line-height:1.35}
+.panel{margin-top:12px;background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.section-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.section-title h2{font-size:15px;margin:0}
+.section-title .small{color:var(--muted);font-size:12px}
+.preset-row,.week-row,.color-row{display:grid;gap:8px}
+.preset-row{grid-template-columns:repeat(4,1fr)}
+.week-row{grid-template-columns:repeat(7,1fr)}
+.chip,.daychip,.colorchip{border:1px solid rgba(255,255,255,.12);background:#171b28;color:var(--text);border-radius:14px;padding:10px 6px;cursor:pointer;font-weight:700}
+.chip.active,.daychip.active{background:linear-gradient(180deg, color-mix(in srgb,var(--accent) 82%, white 6%), var(--accent));border-color:transparent;box-shadow:0 0 0 1px rgba(255,255,255,.10) inset,0 10px 22px rgba(124,82,255,.25)}
+.daychip{padding:9px 0;border-radius:50px;font-size:13px}
+.settings{display:grid;gap:1px;margin-top:2px}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.setting:last-child{border-bottom:0}
+.setting label,.setting .left{display:flex;align-items:center;gap:9px;font-size:14px;min-width:0}
+.setting input[type=range]{flex:1;accent-color:var(--accent)}
+.setting select,.setting input[type=time]{background:#181c29;border:1px solid rgba(255,255,255,.10);color:var(--text);border-radius:12px;padding:8px 10px}
+.switch{appearance:none;width:48px;height:30px;border-radius:999px;background:#424859;position:relative;cursor:pointer;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:white;transition:.2s}
+.switch:checked{background:linear-gradient(180deg, color-mix(in srgb,var(--accent) 85%, white 5%), var(--accent))}
+.switch:checked::after{left:21px}
+.primary{margin-top:16px;width:100%;border:0;border-radius:18px;min-height:60px;background:linear-gradient(180deg, color-mix(in srgb,var(--accent) 88%, white 7%), var(--accent));color:white;font-size:19px;font-weight:800;letter-spacing:-.02em;box-shadow:0 18px 32px rgba(124,82,255,.30);cursor:pointer}
+.secondary{margin-top:10px;width:100%;min-height:54px;background:transparent;border:1px solid rgba(255,255,255,.16);color:var(--text);border-radius:18px;font-size:16px;cursor:pointer}
+.footer-note{margin-top:12px;color:var(--muted);font-size:11.5px;line-height:1.45}
+.hidden-inputs{display:none}
+.color-row{grid-template-columns:repeat(6,1fr)}
+.colorchip{height:38px;border-radius:50%;padding:0;position:relative}
+.colorchip.active::after{content:"";position:absolute;inset:3px;border:2px solid white;border-radius:50%}
+.custom-color{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.custom-color input{width:76px;height:42px;padding:2px;background:#181c29;border-radius:12px;border:1px solid rgba(255,255,255,.10)}
+.small-note{font-size:12px;color:var(--muted)}
+.time-inline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px}
+.time-inline input{background:#181c29;border:1px solid rgba(255,255,255,.10);color:var(--text);border-radius:12px;padding:9px 10px}
+.status{margin-top:12px;background:#111520;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.status strong{display:block;color:var(--text);font-size:15px;margin-bottom:3px}
+@media (max-width:390px){
+  .app{padding-inline:10px}
+  .cards{gap:6px}
+  .card{padding:9px 6px}
+  #dial .center-value{font-size:60px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <svg class="topbg" viewBox="0 0 460 185" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0f1124"/><stop offset="0.5" stop-color="#2b2152"/><stop offset="1" stop-color="#0a0c15"/></linearGradient>
+      <radialGradient id="moonGlow"><stop stop-color="#f1eaff" stop-opacity=".55"/><stop offset="1" stop-color="#c0aaff" stop-opacity="0"/></radialGradient>
+      <mask id="moonCut"><rect width="460" height="185" fill="white"/><circle cx="362" cy="39" r="13" fill="black"/></mask>
+    </defs>
+    <rect width="460" height="185" fill="url(#sky)"/>
+    <circle cx="358" cy="46" r="34" fill="url(#moonGlow)"/>
+    <circle cx="368" cy="48" r="15" fill="#efe8ff" mask="url(#moonCut)"/>
+    <g fill="#ded5ff" opacity=".65">
+      <circle cx="31" cy="24" r="1.2"/><circle cx="74" cy="66" r="0.9"/><circle cx="142" cy="28" r="0.8"/><circle cx="208" cy="78" r="1.1"/><circle cx="290" cy="24" r="0.9"/><circle cx="402" cy="64" r="1"/>
+      <circle cx="37" cy="92" r=".8"/><circle cx="110" cy="11" r=".8"/><circle cx="173" cy="54" r="1.2"/><circle cx="258" cy="96" r=".8"/><circle cx="314" cy="74" r="1"/>
+    </g>
+    <path d="M0 128 Q78 96 122 118 T228 114 Q289 82 336 108 T460 83 V185 H0 Z" fill="#211f44"/>
+    <path d="M0 140 Q82 112 150 134 T285 128 Q362 122 460 101 V185 H0 Z" fill="#13182d"/>
+    <path d="M0 155 Q80 126 165 145 T310 140 Q392 130 460 120 V185 H0 Z" fill="#0a0c15"/>
+  </svg>
+
+  <div class="content">
+    <div class="header">
+      <div>
+        <h1>Sveglia personalizzata</h1>
+        <p>Pianifica il tuo sonno e svegliati al momento giusto.</p>
+      </div>
+      <button class="iconbtn" id="settingsBtn" aria-label="Vai alle impostazioni colore">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"></path></svg>
+      </button>
+    </div>
+
+    <div class="dial-wrap">
+      <svg id="dial" viewBox="0 0 360 360" role="img" aria-label="Quadrante interattivo della sveglia">
+        <defs>
+          <linearGradient id="sleepGrad" x1=".1" y1=".1" x2=".9" y2=".9">
+            <stop offset="0" stop-color="var(--accent-dark)"/>
+            <stop offset=".5" stop-color="var(--accent)"/>
+            <stop offset="1" stop-color="var(--accent2)"/>
+          </linearGradient>
+          <radialGradient id="coreGlow"><stop stop-color="rgba(124,82,255,.17)"/><stop offset="1" stop-color="rgba(124,82,255,0)"/></radialGradient>
+        </defs>
+        <circle cx="180" cy="180" r="118" fill="url(#coreGlow)"></circle>
+        <circle class="track" cx="180" cy="180" r="130" fill="none" stroke-width="16"></circle>
+        <g id="ticks"></g>
+        <g id="hours"></g>
+        <path id="arcHit" class="arc-hit"></path>
+        <path id="sleepArc" class="sleep-arc"></path>
+        <g id="bedHandle" class="handle" tabindex="0" aria-label="Trascina per cambiare l'inizio del sonno" role="slider">
+          <circle r="21" fill="rgba(124,82,255,.22)"></circle>
+          <circle r="17" fill="var(--accent-dark)" stroke="var(--accent2)" stroke-width="2.6"></circle>
+          <path d="M 4 -9 A 10 10 0 1 0 9 5 A 8 8 0 0 1 4 -9" fill="#fff"></path>
+        </g>
+        <g id="wakeHandle" class="handle" tabindex="0" aria-label="Trascina per cambiare l'ora di sveglia" role="slider">
+          <circle r="21" fill="rgba(255,191,89,.18)"></circle>
+          <circle r="17" fill="var(--wake-dark)" stroke="var(--wake)" stroke-width="2.6"></circle>
+          <circle r="5.4" fill="var(--wake)"></circle>
+          <path d="M0 -11V-8 M0 8V11 M-11 0H-8 M8 0H11 M-8 -8L-6 -6 M6 6L8 8 M-8 8L-6 6 M6 -6L8 -8" stroke="var(--wake)" stroke-width="1.9" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(-18 -48) scale(1.1)" fill="none" stroke="var(--accent2)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M164 131v18m32-13v13m-32-4h32m-32-9h25q7 0 7 9m-28-9v-5h7v5"/>
+        </g>
+        <text x="188" y="101" fill="var(--accent2)" font-size="13" font-weight="700">zZ</text>
+        <text x="180" y="148" text-anchor="middle" class="center-title">Durata sonno</text>
+        <text x="180" y="218" text-anchor="middle" class="center-value" id="centerValue">8h</text>
+        <g id="rangePill" transform="translate(180 247)">
+          <rect x="-69" y="-16" width="138" height="31" rx="15.5" fill="rgba(255,255,255,.09)" stroke="rgba(255,255,255,.10)"></rect>
+          <text id="centerRange" text-anchor="middle" class="center-range" y="5">Da 01:00 a 09:00</text>
+        </g>
+      </svg>
+    </div>
+    <div class="dial-tip">Trascina la <strong>luna</strong> per spostare l'inizio del sonno, oppure il <strong>sole</strong> per cambiare il risveglio.</div>
+
+    <div class="cards">
+      <div class="card bed">
+        <div class="label">🌙 <span>Ora di andare<br>a dormire</span></div>
+        <div class="value" id="bedValue">01:00</div>
+      </div>
+      <div class="card wake">
+        <div class="label">☀️ <span>Ora di sveglia</span></div>
+        <div class="value" id="wakeValue">09:00</div>
+      </div>
+      <div class="card cycle">
+        <div class="label">🧱 <span>Ciclo selezionato</span></div>
+        <div class="value" id="cycleValue">8 ore</div>
+      </div>
+    </div>
+
+    <div class="helper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10h.01"></path></svg>
+      <p>Se scegli l’orario di inizio, il risveglio viene calcolato automaticamente dopo il tempo di sonno impostato.</p>
+    </div>
+
+    <section class="panel">
+      <div class="section-title"><h2>Durata del sonno (preset)</h2><div class="small">Scegli la durata</div></div>
+      <div class="preset-row">
+        <button class="chip" data-hours="6">6h</button>
+        <button class="chip" data-hours="7">7h</button>
+        <button class="chip active" data-hours="8">8h</button>
+        <button class="chip" data-hours="9">9h</button>
+      </div>
+      <div class="time-inline">
+        <span class="small-note">Regolazione fine</span>
+        <input id="durationRange" type="range" min="90" max="960" step="15" value="480">
+        <span id="durationLabel" class="small-note">8 ore</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>Ripeti nei giorni</h2><div class="small">Routine feriale</div></div>
+      <div class="week-row" id="weekRow">
+        <button class="daychip active" data-day="0">L</button>
+        <button class="daychip active" data-day="1">M</button>
+        <button class="daychip active" data-day="2">M</button>
+        <button class="daychip active" data-day="3">G</button>
+        <button class="daychip active" data-day="4">V</button>
+        <button class="daychip" data-day="5">S</button>
+        <button class="daychip" data-day="6">D</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>Impostazioni</h2><div class="small">Colore personalizzabile</div></div>
+      <div class="settings">
+        <div class="setting">
+          <div class="left">🎵 <span>Suono</span></div>
+          <select><option>Alba Soft</option><option>Classica</option><option>Campanelli</option></select>
+        </div>
+        <div class="setting">
+          <div class="left">🔊 <span>Volume</span></div>
+          <input type="range" value="75" min="0" max="100">
+          <span class="small-note">75%</span>
+        </div>
+        <div class="setting">
+          <div class="left">📳 <span>Vibrazione</span></div>
+          <input class="switch" type="checkbox" checked>
+        </div>
+        <div class="setting">
+          <div class="left">🌅 <span>Risveglio graduale</span></div>
+          <input class="switch" type="checkbox" checked>
+        </div>
+        <div class="setting">
+          <div class="left">⏰ <span>Posticipa (snooze)</span></div>
+          <select><option>5 min</option><option selected>10 min</option><option>15 min</option></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="appearancePanel">
+      <div class="section-title"><h2>Colori dell'interfaccia</h2><div class="small">Cambia il viola</div></div>
+      <div class="color-row" id="colorRow"></div>
+      <div class="custom-color">
+        <span class="small-note">Colore personalizzato</span>
+        <input type="color" id="customColor" value="#7c52ff">
+      </div>
+    </section>
+
+    <div class="status"><strong>Stato</strong>Questa versione punta soprattutto a rendere il dial davvero visibile e trascinabile, in modo più simile al mockup.</div>
+
+    <button class="primary">🔔 Attiva sveglia</button>
+    <button class="secondary">＋ Aggiungi routine sonno</button>
+
+    <div class="footer-note">Nota: questa è una demo web interattiva. Ho privilegiato la ghiera rotante e la fedeltà visiva al mockup. La suoneria affidabile con iPhone bloccato resta un limite tecnico delle web app.</div>
+  </div>
+</div>
+
+<script>
+const DAY = 1440;
+const state = {
+  bed: 60,
+  duration: 480,
+  days: new Set([0,1,2,3,4]),
+  accent: '#7c52ff'
+};
+const colorPresets = ['#7c52ff','#00bcd4','#26c281','#ff5ea8','#ff8c42','#ffd166'];
+const $ = id => document.getElementById(id);
+const svgNS = 'http://www.w3.org/2000/svg';
+const dial = $('dial');
+const ticks = $('ticks');
+const hours = $('hours');
+const radiusTrack = 130;
+const radiusTick1 = 138;
+const radiusTick2 = 145;
+const radiusHour = 160;
+let drag = null;
+
+function mod(n,m=DAY){ return ((n % m) + m) % m; }
+function fmt(min){ min = mod(min); const h = Math.floor(min/60); const mm = min % 60; return String(h).padStart(2,'0') + ':' + String(mm).padStart(2,'0'); }
+function durationText(min){ const h = Math.floor(min/60), m = min % 60; if(!m) return h + (h===1 ? ' ora' : ' ore'); return h + 'h ' + String(m).padStart(2,'0') + 'm'; }
+function polar(min, r){ const angle = (min / DAY) * Math.PI * 2 - Math.PI/2; return [180 + Math.cos(angle) * r, 180 + Math.sin(angle) * r]; }
+function arcPath(start, duration, r){ const end = mod(start + duration); const [sx,sy] = polar(start,r); const [ex,ey] = polar(end,r); const large = duration > 720 ? 1 : 0; return `M ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey}`; }
+function makeSvg(tag, attrs, parent){ const el = document.createElementNS(svgNS, tag); for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); if(parent) parent.appendChild(el); return el; }
+function renderStaticDial(){
+  for(let i=0;i<24;i++){
+    const [x1,y1] = polar(i*60, radiusTick1);
+    const [x2,y2] = polar(i*60, radiusTick2);
+    makeSvg('line', {x1,y1,x2,y2,class:'tick','stroke-width':i%6===0?2.4:1.6}, ticks);
+    const [tx,ty] = polar(i*60, radiusHour);
+    const t = makeSvg('text', {x:tx,y:ty+5,'text-anchor':'middle',class:'hour'+(i%6===0?' major':'')}, hours);
+    t.textContent = String(i===0 ? 24 : i);
+  }
+}
+function updateUI(){
+  const end = mod(state.bed + state.duration);
+  $('sleepArc').setAttribute('d', arcPath(state.bed, state.duration, radiusTrack));
+  $('arcHit').setAttribute('d', arcPath(state.bed, state.duration, radiusTrack));
+  const [bx,by] = polar(state.bed, radiusTrack);
+  const [wx,wy] = polar(end, radiusTrack);
+  $('bedHandle').setAttribute('transform', `translate(${bx} ${by})`);
+  $('wakeHandle').setAttribute('transform', `translate(${wx} ${wy})`);
+  $('centerValue').textContent = state.duration % 60 === 0 ? `${state.duration/60}h` : `${Math.floor(state.duration/60)}h`;
+  $('centerRange').textContent = `Da ${fmt(state.bed)} a ${fmt(end)}`;
+  $('bedValue').textContent = fmt(state.bed);
+  $('wakeValue').textContent = fmt(end);
+  $('cycleValue').textContent = durationText(state.duration);
+  $('durationLabel').textContent = durationText(state.duration);
+  $('durationRange').value = state.duration;
+  document.querySelectorAll('.chip[data-hours]').forEach(btn=>btn.classList.toggle('active', Number(btn.dataset.hours)*60 === state.duration));
+}
+function setAccent(hex){
+  document.documentElement.style.setProperty('--accent', hex);
+  document.documentElement.style.setProperty('--accent-dark', shade(hex, -28));
+  document.documentElement.style.setProperty('--accent2', tint(hex, 52));
+  state.accent = hex;
+  $('customColor').value = hex;
+  document.querySelectorAll('.colorchip').forEach(btn=>btn.classList.toggle('active', btn.dataset.color.toLowerCase() === hex.toLowerCase()));
+}
+function hexToRgb(hex){ const h=hex.replace('#',''); const v=h.length===3?h.split('').map(c=>c+c).join(''):h; return [0,2,4].map(i=>parseInt(v.slice(i,i+2),16)); }
+function rgbToHex(arr){ return '#'+arr.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join(''); }
+function tint(hex,p){ const rgb=hexToRgb(hex); return rgbToHex(rgb.map(v=>v + (255-v)*(p/100))); }
+function shade(hex,p){ const rgb=hexToRgb(hex); return rgbToHex(rgb.map(v=>v*(1+p/100))); }
+function angleMinute(e){
+  const r = dial.getBoundingClientRect();
+  const x = (e.clientX - r.left) * 360 / r.width - 180;
+  const y = (e.clientY - r.top) * 360 / r.height - 180;
+  const minute = mod(Math.atan2(x, -y) * DAY / (2*Math.PI));
+  const dist = Math.hypot(x,y);
+  return { minute, dist };
+}
+function snapped(min){ return Math.round(min/15) * 15; }
+
+dial.addEventListener('pointerdown', e => {
+  if(e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+  const p = angleMinute(e);
+  if(p.dist < 96 || p.dist > 182) return;
+  const onWake = e.target.closest('#wakeHandle');
+  const onBed = e.target.closest('#bedHandle');
+  const onArc = e.target.closest('#sleepArc') || e.target.closest('#arcHit');
+  const mode = onWake ? 'wake' : onBed ? 'bed' : onArc ? 'arc' : 'bed';
+  drag = { mode, startMinute: p.minute, bedAtStart: state.bed };
+  try{ dial.setPointerCapture(e.pointerId); }catch{}
+  if(mode === 'bed'){
+    state.bed = snapped(p.minute);
+    updateUI();
+  }
+  e.preventDefault();
+});
+dial.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const p = angleMinute(e);
+  if(drag.mode === 'wake'){
+    const d = mod(p.minute - state.bed);
+    if(d >= 90 && d <= 960) state.duration = snapped(d);
+  } else if(drag.mode === 'arc'){
+    let delta = mod(p.minute - drag.startMinute + 720) - 720;
+    state.bed = snapped(drag.bedAtStart + delta);
+  } else {
+    state.bed = snapped(p.minute);
+  }
+  updateUI();
+});
+['pointerup','pointercancel','lostpointercapture'].forEach(type => dial.addEventListener(type, () => drag = null));
+['bedHandle','wakeHandle'].forEach(id => $(id).addEventListener('keydown', e => {
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+  e.preventDefault();
+  const delta = ['ArrowRight','ArrowUp'].includes(e.key) ? 15 : -15;
+  if(id==='bedHandle') state.bed = mod(state.bed + delta); else state.duration = Math.max(90, Math.min(960, state.duration + delta));
+  updateUI();
+}));
+$('durationRange').addEventListener('input', e => { state.duration = Number(e.target.value); updateUI(); });
+document.querySelectorAll('.chip[data-hours]').forEach(btn => btn.addEventListener('click', () => { state.duration = Number(btn.dataset.hours)*60; updateUI(); }));
+document.querySelectorAll('.daychip').forEach(btn => btn.addEventListener('click', () => btn.classList.toggle('active')));
+$('settingsBtn').addEventListener('click', () => $('appearancePanel').scrollIntoView({behavior:'smooth', block:'start'}));
+$('customColor').addEventListener('input', e => setAccent(e.target.value));
+const row = $('colorRow');
+colorPresets.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'colorchip';
+  b.dataset.color = c;
+  b.style.background = c;
+  b.setAttribute('aria-label', 'Usa colore ' + c);
+  b.addEventListener('click', () => setAccent(c));
+  row.appendChild(b);
+});
+renderStaticDial();
+setAccent(state.accent);
+updateUI();
+</script>
+</body>
+</html>
