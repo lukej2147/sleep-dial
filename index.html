@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d16">
-<title>Sleep Dial v3</title>
+<title>Sleep Dial v4.0</title>
 <style>
 :root{
   --accent:#7c52ff;
@@ -211,7 +211,7 @@ body{min-height:100vh}
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" hidden>
       <div class="section-title"><h2>Ripeti nei giorni</h2><div class="small">Routine feriale</div></div>
       <div class="week-row" id="weekRow">
         <button class="daychip active" data-day="0">L</button>
@@ -224,7 +224,7 @@ body{min-height:100vh}
       </div>
     </section>
 
-    <section class="panel">
+    <section class="panel" hidden>
       <div class="section-title"><h2>Impostazioni</h2><div class="small">Colore personalizzabile</div></div>
       <div class="settings">
         <div class="setting">
@@ -260,12 +260,12 @@ body{min-height:100vh}
       </div>
     </section>
 
-    <div class="status"><strong>Stato</strong>Questa versione punta soprattutto a rendere il dial davvero visibile e trascinabile, in modo più simile al mockup.</div>
+    <div class="status" id="nativeStatus" aria-live="polite"><strong>Sveglia Apple · v4.0</strong>Configura il comando Sleep Dial una sola volta. La sveglia verrà creata nell’app Orologio.</div>
 
-    <button class="primary">🔔 Attiva sveglia</button>
-    <button class="secondary">＋ Aggiungi routine sonno</button>
+    <button class="primary" id="activateNative">🔔 Attiva sveglia iPhone</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
+    <button class="secondary" id="saveRoutine">Salva orario preferito</button>
 
-    <div class="footer-note">Nota: questa è una demo web interattiva. Ho privilegiato la ghiera rotante e la fedeltà visiva al mockup. La suoneria affidabile con iPhone bloccato resta un limite tecnico delle web app.</div>
+    <div class="footer-note">Verifica sempre la sveglia in Orologio. Ripetizione, suono, volume, vibrazione e snooze si gestiscono in iOS, non in questa versione.</div>
   </div>
 </div>
 
@@ -313,7 +313,7 @@ function updateUI(){
   const [wx,wy] = polar(end, radiusTrack);
   $('bedHandle').setAttribute('transform', `translate(${bx} ${by})`);
   $('wakeHandle').setAttribute('transform', `translate(${wx} ${wy})`);
-  $('centerValue').textContent = state.duration % 60 === 0 ? `${state.duration/60}h` : `${Math.floor(state.duration/60)}h`;
+  $('centerValue').textContent = state.duration % 60 === 0 ? `${state.duration/60}h` : `${Math.floor(state.duration/60)}h ${state.duration%60}m`;
   $('centerRange').textContent = `Da ${fmt(state.bed)} a ${fmt(end)}`;
   $('bedValue').textContent = fmt(state.bed);
   $('wakeValue').textContent = fmt(end);
@@ -400,6 +400,13 @@ colorPresets.forEach(c => {
 renderStaticDial();
 setAccent(state.accent);
 updateUI();
+
+try {const saved=JSON.parse(localStorage.getItem('sleepDial4')||'null');if(saved){if(Number.isFinite(saved.bed))state.bed=mod(saved.bed);if(Number.isFinite(saved.duration))state.duration=Math.max(90,Math.min(960,saved.duration));if(/^#[0-9a-f]{6}$/i.test(saved.accent))setAccent(saved.accent);updateUI();}}catch(e){}
+function savePrefs(){try{localStorage.setItem('sleepDial4',JSON.stringify({bed:state.bed,duration:state.duration,accent:state.accent}));return true;}catch(e){return false;}}
+$('saveRoutine').onclick=()=>{$('nativeStatus').textContent=savePrefs()?'Orario preferito salvato su questo dispositivo.':'Salvataggio locale non disponibile.';};
+$('setupNative').onclick=()=>{location.href='shortcuts://create-shortcut';};
+$('activateNative').onclick=()=>{const time=fmt(state.bed+state.duration);savePrefs();$('nativeStatus').textContent='Orario inviato: '+time+'. Controlla in Orologio che la sveglia Sleep Dial sia attiva. Se il comando non esiste, crealo prima.';location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Sleep Dial')+'&input=text&text='+encodeURIComponent(time);};
+document.addEventListener('change',savePrefs);document.addEventListener('pointerup',savePrefs);
 </script>
 </body>
 </html>
