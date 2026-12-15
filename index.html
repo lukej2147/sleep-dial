@@ -180,10 +180,7 @@ body{min-height:100vh}
     <div style="display:flex;justify-content:center;gap:8px;align-items:center;margin:6px 0 10px"><label for="precision">Precisione ghiera</label><select id="precision" style="background:#181c29;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px"><option value="1">1 minuto</option><option value="5">5 minuti</option><option value="15" selected>15 minuti</option></select></div><div class="dial-tip">Trascina la <strong>luna</strong> per spostare l'inizio del sonno, oppure il <strong>sole</strong> per cambiare il risveglio.</div>
 
     <div class="cards"><button type="button" class="card bed editCard" data-edit="bed" aria-haspopup="dialog"><span class="label">🌙 <span>Ora di andare<br>a dormire</span></span><span class="value" id="bedValue">01:00</span><span class="editHint">Modifica <span aria-hidden="true">⌄</span></span></button><button type="button" class="card wake editCard" data-edit="wake" aria-haspopup="dialog"><span class="label">☀️ <span>Ora di sveglia</span></span><span class="value" id="wakeValue">09:00</span><span class="editHint">Modifica <span aria-hidden="true">⌄</span></span></button><button type="button" class="card cycle editCard" data-edit="cycle" aria-haspopup="dialog"><span class="label">◷ <span>Ciclo selezionato</span></span><span class="value" id="cycleValue">8 ore</span><span class="editHint">Modifica <span aria-hidden="true">⌄</span></span></button></div>
-<div class="helper">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10h.01"></path></svg>
-      <p>Se scegli l’orario di inizio, il risveglio viene calcolato automaticamente dopo il tempo di sonno impostato.</p>
-    </div>
+<button class="primary" id="activateNative">🔔 Attiva sveglia iPhone</button>
 
     <section class="panel">
       <div class="section-title"><h2>Durata del sonno (preset)</h2><div class="small">Scegli la durata</div></div>
@@ -249,11 +246,15 @@ body{min-height:100vh}
       </div>
     </section>
 
-    <div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Lunora · v4.3</strong>La sveglia verrà creata nell’app Orologio. I comandi già configurati restano compatibili.</div>
+    <div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Lunora · v4.4</strong>La sveglia verrà creata nell’app Orologio. I comandi già configurati restano compatibili.</div>
 
-    <button class="primary" id="activateNative">🔔 Attiva sveglia iPhone</button><button class="secondary" id="sleepNow">☾ Vado a dormire adesso</button><button class="secondary" id="cancelNative">Disattiva sveglia Lunora</button><button class="secondary" id="confirmNative" hidden>Conferma dopo aver controllato Orologio</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
+    <button class="secondary" id="sleepNow">☾ Vado a dormire adesso</button><button class="secondary" id="cancelNative">Disattiva sveglia Lunora</button><button class="secondary" id="confirmNative" hidden>Conferma dopo aver controllato Orologio</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
     <button class="secondary" id="saveRoutine">Salva orario preferito</button>
 
+    <div class="helper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10h.01"></path></svg>
+      <p>Se scegli l’orario di inizio, il risveglio viene calcolato automaticamente dopo il tempo di sonno impostato.</p>
+    </div>
     <div class="footer-note">Verifica sempre la sveglia in Orologio. Ripetizione, suono, volume, vibrazione e snooze si gestiscono in iOS, non in questa versione.</div>
   </div>
 </div>
