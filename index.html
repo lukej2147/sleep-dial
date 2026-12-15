@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d16">
-<title>Sleep Dial v4.0</title>
+<title>Sleep Dial v4.1</title>
 <style>
 :root{
   --accent:#7c52ff;
@@ -174,7 +174,7 @@ body{min-height:100vh}
         </g>
       </svg>
     </div>
-    <div class="dial-tip">Trascina la <strong>luna</strong> per spostare l'inizio del sonno, oppure il <strong>sole</strong> per cambiare il risveglio.</div>
+    <div style="display:flex;justify-content:center;gap:8px;align-items:center;margin:6px 0 10px"><label for="precision">Precisione ghiera</label><select id="precision" style="background:#181c29;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px"><option value="1">1 minuto</option><option value="5">5 minuti</option><option value="15" selected>15 minuti</option></select></div><div class="dial-tip">Trascina la <strong>luna</strong> per spostare l'inizio del sonno, oppure il <strong>sole</strong> per cambiare il risveglio.</div>
 
     <div class="cards">
       <div class="card bed">
@@ -206,7 +206,7 @@ body{min-height:100vh}
       </div>
       <div class="time-inline">
         <span class="small-note">Regolazione fine</span>
-        <input id="durationRange" type="range" min="90" max="960" step="15" value="480">
+        <input id="durationRange" type="range" min="90" max="960" step="1" value="480">
         <span id="durationLabel" class="small-note">8 ore</span>
       </div>
     </section>
@@ -260,9 +260,9 @@ body{min-height:100vh}
       </div>
     </section>
 
-    <div class="status" id="nativeStatus" aria-live="polite"><strong>Sveglia Apple · v4.0</strong>Configura il comando Sleep Dial una sola volta. La sveglia verrà creata nell’app Orologio.</div>
+    <div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Sveglia Apple · v4.1</strong>Configura il comando Sleep Dial una sola volta. La sveglia verrà creata nell’app Orologio.</div>
 
-    <button class="primary" id="activateNative">🔔 Attiva sveglia iPhone</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
+    <button class="primary" id="activateNative">🔔 Attiva sveglia iPhone</button><button class="secondary" id="sleepNow">☾ Vado a dormire adesso</button><button class="secondary" id="cancelNative">Disattiva sveglie Sleep Dial</button><button class="secondary" id="confirmNative" hidden>Conferma dopo aver controllato Orologio</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
     <button class="secondary" id="saveRoutine">Salva orario preferito</button>
 
     <div class="footer-note">Verifica sempre la sveglia in Orologio. Ripetizione, suono, volume, vibrazione e snooze si gestiscono in iOS, non in questa versione.</div>
@@ -342,7 +342,7 @@ function angleMinute(e){
   const dist = Math.hypot(x,y);
   return { minute, dist };
 }
-function snapped(min){ return Math.round(min/15) * 15; }
+function snapped(min){ return Math.round(min/Number($('precision').value)) * Number($('precision').value); }
 
 dial.addEventListener('pointerdown', e => {
   if(e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
@@ -378,7 +378,7 @@ dial.addEventListener('pointermove', e => {
 ['bedHandle','wakeHandle'].forEach(id => $(id).addEventListener('keydown', e => {
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
   e.preventDefault();
-  const delta = ['ArrowRight','ArrowUp'].includes(e.key) ? 15 : -15;
+  const delta = ['ArrowRight','ArrowUp'].includes(e.key) ? Number($('precision').value) : -Number($('precision').value);
   if(id==='bedHandle') state.bed = mod(state.bed + delta); else state.duration = Math.max(90, Math.min(960, state.duration + delta));
   updateUI();
 }));
@@ -407,6 +407,18 @@ $('saveRoutine').onclick=()=>{$('nativeStatus').textContent=savePrefs()?'Orario 
 $('setupNative').onclick=()=>{location.href='shortcuts://create-shortcut';};
 $('activateNative').onclick=()=>{const time=fmt(state.bed+state.duration);savePrefs();$('nativeStatus').textContent='Orario inviato: '+time+'. Controlla in Orologio che la sveglia Sleep Dial sia attiva. Se il comando non esiste, crealo prima.';location.href='shortcuts://run-shortcut?name='+encodeURIComponent('Sleep Dial')+'&input=text&text='+encodeURIComponent(time);};
 document.addEventListener('change',savePrefs);document.addEventListener('pointerup',savePrefs);
+
+let requestedAlarm=null, confirmedAlarm=null, pendingCancel=false;
+try {confirmedAlarm=JSON.parse(localStorage.getItem('sleepDialConfirmed')||'null');const pr=localStorage.getItem('sleepDialPrecision');if(['1','5','15'].includes(pr))$('precision').value=pr;}catch(e){}
+function nextWake(){const d=new Date();const m=mod(state.bed+state.duration);d.setHours(Math.floor(m/60),m%60,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime();}
+function countdown(){const t=confirmedAlarm&&confirmedAlarm> Date.now()?confirmedAlarm:nextWake();const seconds=Math.max(0,Math.ceil((t-Date.now())/1000));$('countdown').querySelector('strong').textContent=confirmedAlarm&&confirmedAlarm>Date.now()?'Sveglia confermata manualmente':'Risveglio previsto (non confermato)';$('remaining').textContent=new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · tra '+Math.floor(seconds/3600)+'h '+String(Math.floor(seconds%3600/60)).padStart(2,'0')+'m '+String(seconds%60).padStart(2,'0')+'s';}
+function runNative(name,input){location.href='shortcuts://run-shortcut?name='+encodeURIComponent(name)+(input==null?'':'&input=text&text='+encodeURIComponent(input));}
+$('precision').onchange=()=>{try{localStorage.setItem('sleepDialPrecision',$('precision').value);}catch(e){}};
+$('sleepNow').onclick=()=>{const d=new Date();state.bed=d.getHours()*60+d.getMinutes();$('precision').value='1';updateUI();savePrefs();countdown();$('nativeStatus').textContent='Orario di sonno impostato adesso. Premi Attiva sveglia iPhone per creare la sveglia.';};
+$('activateNative').onclick=()=>{requestedAlarm=nextWake();pendingCancel=false;savePrefs();$('confirmNative').hidden=false;$('confirmNative').textContent='Confermo: sveglia attiva in Orologio';$('nativeStatus').textContent='Richiesta per '+fmt(state.bed+state.duration)+'. Verifica in Orologio prima di confermare.';runNative('Sleep Dial',fmt(state.bed+state.duration));};
+$('cancelNative').onclick=()=>{if(!confirm('Disattivare solo le sveglie chiamate Sleep Dial? Il comando Sleep Dial Stop deve essere configurato.'))return;pendingCancel=true;requestedAlarm=null;$('confirmNative').hidden=false;$('confirmNative').textContent='Confermo: sveglie disattivate in Orologio';$('nativeStatus').textContent='Controlla in Orologio che le sveglie Sleep Dial siano disattivate.';runNative('Sleep Dial Stop',null);};
+$('confirmNative').onclick=()=>{if(!pendingCancel&&!requestedAlarm)return;confirmedAlarm=pendingCancel?null:requestedAlarm;try{localStorage.setItem('sleepDialConfirmed',JSON.stringify(confirmedAlarm));}catch(e){}$('nativeStatus').textContent=pendingCancel?'Disattivazione confermata da te.':'Sveglia confermata da te per '+new Date(confirmedAlarm).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.';$('confirmNative').hidden=true;pendingCancel=false;requestedAlarm=null;countdown();};
+countdown();setInterval(countdown,1000);document.addEventListener('visibilitychange',countdown);
 </script>
 </body>
 </html>
