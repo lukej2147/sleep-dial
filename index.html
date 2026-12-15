@@ -26,8 +26,8 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:
-  radial-gradient(circle at 80% 10%, rgba(130,100,255,.18), transparent 25%),
-  radial-gradient(circle at 20% 0%, rgba(130,100,255,.08), transparent 35%),
+  radial-gradient(circle at 80% 10%, var(--sky-glow,rgba(130,100,255,.18)), transparent 25%),
+  radial-gradient(circle at 20% 0%, var(--sky-glow-soft,rgba(130,100,255,.08)), transparent 35%),
   var(--bg);color:var(--text)}
 body{min-height:100vh}
 .app{max-width:460px;margin:0 auto;padding:18px 14px 28px;position:relative;overflow:hidden}
@@ -105,26 +105,28 @@ body{min-height:100vh}
 
 .editCard{font:inherit;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.editCard:active{transform:scale(.97)}.editCard .value{font-size:clamp(18px,5.8vw,28px)}.editHint{font-size:11px;color:var(--muted);margin-top:5px}.editCard:focus-visible{outline:2px solid var(--accent)}
 #editSheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,460px);max-width:100%;max-height:90dvh;overflow:auto;background:#181b2a;color:var(--text);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:16px 18px max(24px,env(safe-area-inset-bottom));box-shadow:0 -16px 70px #0007;font:inherit}#editSheet::backdrop{background:#0009;backdrop-filter:blur(4px)}.sheetGrip{width:38px;height:4px;border-radius:4px;background:#77798a;margin:0 auto 15px}.sheetHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.sheetHead h2{font-size:20px;margin:0}.sheetClose{background:#292c3c;border:0;color:white;border-radius:50%;width:40px;height:40px;font-size:23px}.sheetDesc{color:var(--muted);font-size:13px;line-height:1.45;margin:9px 0 16px}.sheetPick{display:grid;grid-template-columns:1fr 16px 1fr;align-items:center;gap:8px;max-width:320px;margin:auto}.sheetPick>div{display:grid;gap:8px;text-align:center}.sheetPick label{font-size:12px;color:var(--muted)}.sheetPick select{width:100%;min-height:60px;background:#10131f;color:var(--text);border:1px solid var(--line);border-radius:14px;font:700 29px system-ui;text-align:center;text-align-last:center}.sheetPick button,.sheetQuick button,.sheetCancel{min-height:44px;background:#272b3b;border:1px solid var(--line);border-radius:12px;color:var(--text);font:650 15px system-ui;touch-action:manipulation}.sheetPick button{font-size:23px}.sheetColon{font-size:30px;text-align:center}.sheetQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px 0}.sheetPreview{background:#10131f;border-radius:13px;padding:12px;font-size:13px;line-height:1.5;color:var(--muted);text-align:center;min-height:45px}.sheetActions{display:grid;grid-template-columns:1fr 2fr;gap:9px;margin-top:16px}.sheetActions .primary{margin:0;min-height:49px;font-size:16px}.sheetActions button:disabled{opacity:.45}.sheetCancel{min-height:49px}#dial .center-value.compact{font-size:42px;letter-spacing:-1px}
+
+.sky-preview{height:92px;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(180deg,var(--sky-top,#0f1124),var(--sky-mid,#2b2152),var(--bg));border:1px solid var(--line);margin:10px 0 14px}.sky-preview svg{width:100%;height:100%;display:block}.sky-swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.sky-swatches button{height:40px;border-radius:50%;border:2px solid #ffffff24;cursor:pointer;min-width:0}.sky-swatches button[aria-pressed=true]{border:2px solid white;outline:2px solid var(--sky-stars,#ded5ff);outline-offset:2px}.sky-reset{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}.topbg{mask-image:linear-gradient(#000 75%,transparent);-webkit-mask-image:linear-gradient(#000 75%,transparent)}
 </style>
 </head>
 <body>
 <div class="app">
   <svg class="topbg" viewBox="0 0 460 185" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0f1124"/><stop offset="0.5" stop-color="#2b2152"/><stop offset="1" stop-color="#0a0c15"/></linearGradient>
-      <radialGradient id="moonGlow"><stop stop-color="#f1eaff" stop-opacity=".55"/><stop offset="1" stop-color="#c0aaff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--sky-top,#0f1124)"/><stop offset="0.5" stop-color="var(--sky-mid,#2b2152)"/><stop offset="1" stop-color="var(--bg)"/></linearGradient>
+      <radialGradient id="moonGlow"><stop stop-color="#f1eaff" stop-opacity=".55"/><stop offset="1" stop-color="var(--sky-moon,#c0aaff)" stop-opacity="0"/></radialGradient>
       <mask id="moonCut"><rect width="460" height="185" fill="white"/><circle cx="362" cy="39" r="13" fill="black"/></mask>
     </defs>
     <rect width="460" height="185" fill="url(#sky)"/>
     <circle cx="358" cy="46" r="34" fill="url(#moonGlow)"/>
     <circle cx="368" cy="48" r="15" fill="#efe8ff" mask="url(#moonCut)"/>
-    <g fill="#ded5ff" opacity=".65">
+    <g fill="var(--sky-stars,#ded5ff)" opacity=".65">
       <circle cx="31" cy="24" r="1.2"/><circle cx="74" cy="66" r="0.9"/><circle cx="142" cy="28" r="0.8"/><circle cx="208" cy="78" r="1.1"/><circle cx="290" cy="24" r="0.9"/><circle cx="402" cy="64" r="1"/>
       <circle cx="37" cy="92" r=".8"/><circle cx="110" cy="11" r=".8"/><circle cx="173" cy="54" r="1.2"/><circle cx="258" cy="96" r=".8"/><circle cx="314" cy="74" r="1"/>
     </g>
-    <path d="M0 128 Q78 96 122 118 T228 114 Q289 82 336 108 T460 83 V185 H0 Z" fill="#211f44"/>
-    <path d="M0 140 Q82 112 150 134 T285 128 Q362 122 460 101 V185 H0 Z" fill="#13182d"/>
-    <path d="M0 155 Q80 126 165 145 T310 140 Q392 130 460 120 V185 H0 Z" fill="#0a0c15"/>
+    <path d="M0 128 Q78 96 122 118 T228 114 Q289 82 336 108 T460 83 V185 H0 Z" fill="var(--sky-mountain-far,#211f44)"/>
+    <path d="M0 140 Q82 112 150 134 T285 128 Q362 122 460 101 V185 H0 Z" fill="var(--sky-mountain-near,#13182d)"/>
+    <path d="M0 155 Q80 126 165 145 T310 140 Q392 130 460 120 V185 H0 Z" fill="var(--bg)"/>
   </svg>
 
   <div class="content">
@@ -146,7 +148,7 @@ body{min-height:100vh}
             <stop offset=".5" stop-color="var(--accent)"/>
             <stop offset="1" stop-color="var(--accent2)"/>
           </linearGradient>
-          <radialGradient id="coreGlow"><stop stop-color="rgba(124,82,255,.17)"/><stop offset="1" stop-color="rgba(124,82,255,0)"/></radialGradient>
+          <radialGradient id="coreGlow"><stop stop-color="var(--sky-glow,rgba(124,82,255,.17))"/><stop offset="1" stop-color="var(--sky-stars,#ded5ff)" stop-opacity="0"/></radialGradient>
         </defs>
         <circle cx="180" cy="180" r="118" fill="url(#coreGlow)"></circle>
         <circle class="track" cx="180" cy="180" r="130" fill="none" stroke-width="16"></circle>
@@ -238,7 +240,7 @@ body{min-height:100vh}
     </section>
 
     <section class="panel" id="appearancePanel">
-      <div class="section-title"><h2>Colori dell'interfaccia</h2><div class="small">Cambia il viola</div></div>
+      <div class="section-title"><h2>Colori dell'interfaccia</h2><div class="small">Ghiera e pulsanti</div></div>
       <div class="color-row" id="colorRow"></div>
       <div class="custom-color">
         <span class="small-note">Colore personalizzato</span>
@@ -246,7 +248,8 @@ body{min-height:100vh}
       </div>
     </section>
 
-    <div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Lunora · v4.4</strong>La sveglia verrà creata nell’app Orologio. I comandi già configurati restano compatibili.</div>
+    <section class="panel" id="skyPanel"><div class="section-title"><h2>Colore dello sfondo</h2><div class="small">Cielo e paesaggio</div></div><p class="small-note" style="margin:0">Indipendente dalla ghiera e dai pulsanti.</p><div class="sky-preview" aria-hidden="true"><svg viewBox="0 0 320 92" preserveAspectRatio="none"><g fill="var(--sky-stars,#ded5ff)"><circle cx="25" cy="18" r="1"/><circle cx="87" cy="35" r="1.2"/><circle cx="140" cy="14" r=".8"/><circle cx="198" cy="28" r="1"/><circle cx="295" cy="15" r="1"/><path d="M259 12a12 12 0 1 0 11 17 13 13 0 0 1-11-17" fill="#efe8ff"/></g><path d="M0 66Q45 40 95 60T180 56Q245 25 320 54V92H0Z" fill="var(--sky-mountain-far,#211f44)"/><path d="M0 79Q65 54 130 75T245 63L320 60V92H0Z" fill="var(--sky-mountain-near,#13182d)"/></svg></div><div class="sky-swatches" id="skySwatches"></div><div class="custom-color"><label for="skyCustom" class="small-note">Colore cielo personalizzato</label><input id="skyCustom" type="color" value="#7852c8"></div><div class="custom-color"><span id="skyName" class="small-note" aria-live="polite">Viola notte</span><button type="button" class="sky-reset" id="skyReset">Ripristina sfondo</button></div></section>
+<div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Lunora · v4.5</strong>La sveglia verrà creata nell’app Orologio. I comandi già configurati restano compatibili.</div>
 
     <button class="secondary" id="sleepNow">☾ Vado a dormire adesso</button><button class="secondary" id="cancelNative">Disattiva sveglia Lunora</button><button class="secondary" id="confirmNative" hidden>Conferma dopo aver controllato Orologio</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
     <button class="secondary" id="saveRoutine">Salva orario preferito</button>
@@ -430,6 +433,14 @@ let useLunoraCommands=false;try{useLunoraCommands=localStorage.getItem('lunoraCo
 const switchRow=document.createElement('div');switchRow.className='status';switchRow.innerHTML='<strong>Comandi Rapidi</strong><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="lunoraCommandMode"> Usa i nuovi comandi Lunora</label><p style="font-size:12px;margin:6px 0 0">Attiva solo dopo aver creato Lunora e Lunora Stop su iPhone. Altrimenti restano attivi i comandi Sleep Dial.</p>';
 $('setupNative').insertAdjacentElement('afterend',switchRow);$('lunoraCommandMode').checked=useLunoraCommands;$('lunoraCommandMode').onchange=e=>{useLunoraCommands=e.target.checked;try{localStorage.setItem('lunoraCommands',useLunoraCommands?'1':'0');}catch(e){}};
 const originalRunNative=runNative;runNative=function(name,input){originalRunNative(useLunoraCommands?(name==='Sleep Dial Stop'?'Lunora Stop':'Lunora'):name,input);};
+
+const skyPresets=[['Viola notte','#7852c8'],['Azzurro','#329add'],['Blu profondo','#375dc4'],['Verde aurora','#27aa88'],['Rosa','#d657a0'],['Ambra','#e39a42']];
+let skyChoice='original';
+function skyMix(hex,base,weight){const a=hexToRgb(hex),b=hexToRgb(base);return rgbToHex(a.map((x,i)=>x*weight+b[i]*(1-weight)));}
+function setSky(value,persist=true){if(value!=='original'&&!/^#[0-9a-f]{6}$/i.test(value))return;skyChoice=value;const root=document.documentElement.style;const keys=['--sky-top','--sky-mid','--sky-mountain-far','--sky-mountain-near','--sky-stars','--sky-moon','--sky-glow','--sky-glow-soft','--bg'];if(value==='original'){keys.forEach(k=>root.removeProperty(k));$('skyCustom').value=skyPresets[0][1];}else{const rgb=hexToRgb(value);const vals=[skyMix(value,'#080b17',.13),skyMix(value,'#101020',.42),skyMix(value,'#10101b',.25),skyMix(value,'#0b1019',.13),skyMix(value,'#ffffff',.24),skyMix(value,'#ffffff',.38),'rgba('+rgb.join(',')+',.18)','rgba('+rgb.join(',')+',.08)',skyMix(value,'#090b13',.045)];keys.forEach((k,i)=>root.setProperty(k,vals[i]));$('skyCustom').value=value;}$('skyName').textContent=value==='original'?'Viola notte':(skyPresets.find(x=>x[1]===value)?.[0]||'Personalizzato');document.querySelectorAll('#skySwatches button').forEach((b,i)=>b.setAttribute('aria-pressed',String((value==='original'&&i===0)||value===b.dataset.sky)));if(persist){try{localStorage.setItem('lunoraSky',value);}catch(e){}}}
+skyPresets.forEach(([name,color],i)=>{const b=document.createElement('button');b.type='button';b.dataset.sky=color;b.style.background=color;b.title=name;b.setAttribute('aria-label',name);b.onclick=()=>setSky(i===0?'original':color);$('skySwatches').append(b);});
+$('skyCustom').addEventListener('input',e=>setSky(e.target.value));$('skyReset').onclick=()=>setSky('original');
+try{setSky(localStorage.getItem('lunoraSky')||'original',false);}catch(e){setSky('original',false);}
 </script>
 </body>
 </html>
