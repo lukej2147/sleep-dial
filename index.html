@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d16">
-<title>Sleep Dial v4.2</title>
+<title>Lunora</title><link rel="icon" type="image/svg+xml" href="./lunora.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Lunora"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="./lunora.svg">
 <style>
 :root{
   --accent:#7c52ff;
@@ -130,7 +130,7 @@ body{min-height:100vh}
   <div class="content">
     <div class="header">
       <div>
-        <h1>Sveglia personalizzata</h1>
+        <div style="display:flex;align-items:center;gap:12px"><img src="./lunora.svg" alt="" width="50" height="50" style="border-radius:13px"><div><h1 style="letter-spacing:.04em;margin-bottom:2px">Lunora</h1><span style="font-size:12px;color:var(--muted)">Il tuo sonno, il tuo ritmo.</span></div></div>
         <p>Pianifica il tuo sonno e svegliati al momento giusto.</p>
       </div>
       <button class="iconbtn" id="settingsBtn" aria-label="Vai alle impostazioni colore">
@@ -249,9 +249,9 @@ body{min-height:100vh}
       </div>
     </section>
 
-    <div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Sveglia Apple · v4.2</strong>Configura il comando Sleep Dial una sola volta. La sveglia verrà creata nell’app Orologio.</div>
+    <div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Lunora · v4.3</strong>La sveglia verrà creata nell’app Orologio. I comandi già configurati restano compatibili.</div>
 
-    <button class="primary" id="activateNative">🔔 Attiva sveglia iPhone</button><button class="secondary" id="sleepNow">☾ Vado a dormire adesso</button><button class="secondary" id="cancelNative">Disattiva sveglie Sleep Dial</button><button class="secondary" id="confirmNative" hidden>Conferma dopo aver controllato Orologio</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
+    <button class="primary" id="activateNative">🔔 Attiva sveglia iPhone</button><button class="secondary" id="sleepNow">☾ Vado a dormire adesso</button><button class="secondary" id="cancelNative">Disattiva sveglia Lunora</button><button class="secondary" id="confirmNative" hidden>Conferma dopo aver controllato Orologio</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
     <button class="secondary" id="saveRoutine">Salva orario preferito</button>
 
     <div class="footer-note">Verifica sempre la sveglia in Orologio. Ripetizione, suono, volume, vibrazione e snooze si gestiscono in iOS, non in questa versione.</div>
@@ -406,7 +406,7 @@ function runNative(name,input){location.href='shortcuts://run-shortcut?name='+en
 $('precision').onchange=()=>{try{localStorage.setItem('sleepDialPrecision',$('precision').value);}catch(e){}};
 $('sleepNow').onclick=()=>{const d=new Date();state.bed=d.getHours()*60+d.getMinutes();$('precision').value='1';updateUI();savePrefs();countdown();$('nativeStatus').textContent='Orario di sonno impostato adesso. Premi Attiva sveglia iPhone per creare la sveglia.';};
 $('activateNative').onclick=()=>{requestedAlarm=nextWake();pendingCancel=false;savePrefs();$('confirmNative').hidden=false;$('confirmNative').textContent='Confermo: sveglia attiva in Orologio';$('nativeStatus').textContent='Richiesta per '+fmt(state.bed+state.duration)+'. Verifica in Orologio prima di confermare.';runNative('Sleep Dial',fmt(state.bed+state.duration));};
-$('cancelNative').onclick=()=>{if(!confirm('Disattivare solo le sveglie chiamate Sleep Dial? Il comando Sleep Dial Stop deve essere configurato.'))return;pendingCancel=true;requestedAlarm=null;$('confirmNative').hidden=false;$('confirmNative').textContent='Confermo: sveglie disattivate in Orologio';$('nativeStatus').textContent='Controlla in Orologio che le sveglie Sleep Dial siano disattivate.';runNative('Sleep Dial Stop',null);};
+$('cancelNative').onclick=()=>{if(!confirm('Disattivare le sveglie gestite da Lunora? Il comando di disattivazione deve essere configurato.'))return;pendingCancel=true;requestedAlarm=null;$('confirmNative').hidden=false;$('confirmNative').textContent='Confermo: sveglie disattivate in Orologio';$('nativeStatus').textContent='Controlla in Orologio che le sveglie gestite da Lunora siano disattivate.';runNative('Sleep Dial Stop',null);};
 $('confirmNative').onclick=()=>{if(!pendingCancel&&!requestedAlarm)return;confirmedAlarm=pendingCancel?null:requestedAlarm;try{localStorage.setItem('sleepDialConfirmed',JSON.stringify(confirmedAlarm));}catch(e){}$('nativeStatus').textContent=pendingCancel?'Disattivazione confermata da te.':'Sveglia confermata da te per '+new Date(confirmedAlarm).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.';$('confirmNative').hidden=true;pendingCancel=false;requestedAlarm=null;countdown();};
 countdown();setInterval(countdown,1000);document.addEventListener('visibilitychange',countdown);
 
@@ -424,6 +424,11 @@ for(const id of ['editHour','editMinute'])$(id).onchange=()=>{draft=Number($('ed
 $('editClose').onclick=$('editCancel').onclick=()=>ed.close();
 ed.addEventListener('close',()=>editOrigin?.focus());
 $('editApply').onclick=()=>{const p=proposal();if(p.duration<1)return;state.bed=p.bed;state.duration=p.duration;updateUI();savePrefs();countdown();$('nativeStatus').textContent='Orario modificato. Premi Attiva sveglia iPhone per aggiornare la sveglia in Orologio.';ed.close();};
+
+let useLunoraCommands=false;try{useLunoraCommands=localStorage.getItem('lunoraCommands')==='1';}catch(e){}
+const switchRow=document.createElement('div');switchRow.className='status';switchRow.innerHTML='<strong>Comandi Rapidi</strong><label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="lunoraCommandMode"> Usa i nuovi comandi Lunora</label><p style="font-size:12px;margin:6px 0 0">Attiva solo dopo aver creato Lunora e Lunora Stop su iPhone. Altrimenti restano attivi i comandi Sleep Dial.</p>';
+$('setupNative').insertAdjacentElement('afterend',switchRow);$('lunoraCommandMode').checked=useLunoraCommands;$('lunoraCommandMode').onchange=e=>{useLunoraCommands=e.target.checked;try{localStorage.setItem('lunoraCommands',useLunoraCommands?'1':'0');}catch(e){}};
+const originalRunNative=runNative;runNative=function(name,input){originalRunNative(useLunoraCommands?(name==='Sleep Dial Stop'?'Lunora Stop':'Lunora'):name,input);};
 </script>
 </body>
 </html>
