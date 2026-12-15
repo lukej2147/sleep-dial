@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d16">
-<title>Sleep Dial v4.1</title>
+<title>Sleep Dial v4.2</title>
 <style>
 :root{
   --accent:#7c52ff;
@@ -102,6 +102,9 @@ body{min-height:100vh}
   .card{padding:9px 6px}
   #dial .center-value{font-size:60px}
 }
+
+.editCard{font:inherit;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.editCard:active{transform:scale(.97)}.editCard .value{font-size:clamp(18px,5.8vw,28px)}.editHint{font-size:11px;color:var(--muted);margin-top:5px}.editCard:focus-visible{outline:2px solid var(--accent)}
+#editSheet{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,460px);max-width:100%;max-height:90dvh;overflow:auto;background:#181b2a;color:var(--text);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:16px 18px max(24px,env(safe-area-inset-bottom));box-shadow:0 -16px 70px #0007;font:inherit}#editSheet::backdrop{background:#0009;backdrop-filter:blur(4px)}.sheetGrip{width:38px;height:4px;border-radius:4px;background:#77798a;margin:0 auto 15px}.sheetHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.sheetHead h2{font-size:20px;margin:0}.sheetClose{background:#292c3c;border:0;color:white;border-radius:50%;width:40px;height:40px;font-size:23px}.sheetDesc{color:var(--muted);font-size:13px;line-height:1.45;margin:9px 0 16px}.sheetPick{display:grid;grid-template-columns:1fr 16px 1fr;align-items:center;gap:8px;max-width:320px;margin:auto}.sheetPick>div{display:grid;gap:8px;text-align:center}.sheetPick label{font-size:12px;color:var(--muted)}.sheetPick select{width:100%;min-height:60px;background:#10131f;color:var(--text);border:1px solid var(--line);border-radius:14px;font:700 29px system-ui;text-align:center;text-align-last:center}.sheetPick button,.sheetQuick button,.sheetCancel{min-height:44px;background:#272b3b;border:1px solid var(--line);border-radius:12px;color:var(--text);font:650 15px system-ui;touch-action:manipulation}.sheetPick button{font-size:23px}.sheetColon{font-size:30px;text-align:center}.sheetQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px 0}.sheetPreview{background:#10131f;border-radius:13px;padding:12px;font-size:13px;line-height:1.5;color:var(--muted);text-align:center;min-height:45px}.sheetActions{display:grid;grid-template-columns:1fr 2fr;gap:9px;margin-top:16px}.sheetActions .primary{margin:0;min-height:49px;font-size:16px}.sheetActions button:disabled{opacity:.45}.sheetCancel{min-height:49px}#dial .center-value.compact{font-size:42px;letter-spacing:-1px}
 </style>
 </head>
 <body>
@@ -176,22 +179,8 @@ body{min-height:100vh}
     </div>
     <div style="display:flex;justify-content:center;gap:8px;align-items:center;margin:6px 0 10px"><label for="precision">Precisione ghiera</label><select id="precision" style="background:#181c29;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px"><option value="1">1 minuto</option><option value="5">5 minuti</option><option value="15" selected>15 minuti</option></select></div><div class="dial-tip">Trascina la <strong>luna</strong> per spostare l'inizio del sonno, oppure il <strong>sole</strong> per cambiare il risveglio.</div>
 
-    <div class="cards">
-      <div class="card bed">
-        <div class="label">🌙 <span>Ora di andare<br>a dormire</span></div>
-        <div class="value" id="bedValue">01:00</div>
-      </div>
-      <div class="card wake">
-        <div class="label">☀️ <span>Ora di sveglia</span></div>
-        <div class="value" id="wakeValue">09:00</div>
-      </div>
-      <div class="card cycle">
-        <div class="label">🧱 <span>Ciclo selezionato</span></div>
-        <div class="value" id="cycleValue">8 ore</div>
-      </div>
-    </div>
-
-    <div class="helper">
+    <div class="cards"><button type="button" class="card bed editCard" data-edit="bed" aria-haspopup="dialog"><span class="label">🌙 <span>Ora di andare<br>a dormire</span></span><span class="value" id="bedValue">01:00</span><span class="editHint">Modifica <span aria-hidden="true">⌄</span></span></button><button type="button" class="card wake editCard" data-edit="wake" aria-haspopup="dialog"><span class="label">☀️ <span>Ora di sveglia</span></span><span class="value" id="wakeValue">09:00</span><span class="editHint">Modifica <span aria-hidden="true">⌄</span></span></button><button type="button" class="card cycle editCard" data-edit="cycle" aria-haspopup="dialog"><span class="label">◷ <span>Ciclo selezionato</span></span><span class="value" id="cycleValue">8 ore</span><span class="editHint">Modifica <span aria-hidden="true">⌄</span></span></button></div>
+<div class="helper">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6m0-10h.01"></path></svg>
       <p>Se scegli l’orario di inizio, il risveglio viene calcolato automaticamente dopo il tempo di sonno impostato.</p>
     </div>
@@ -206,7 +195,7 @@ body{min-height:100vh}
       </div>
       <div class="time-inline">
         <span class="small-note">Regolazione fine</span>
-        <input id="durationRange" type="range" min="90" max="960" step="1" value="480">
+        <input id="durationRange" type="range" min="1" max="1439" step="1" value="480">
         <span id="durationLabel" class="small-note">8 ore</span>
       </div>
     </section>
@@ -260,7 +249,7 @@ body{min-height:100vh}
       </div>
     </section>
 
-    <div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Sveglia Apple · v4.1</strong>Configura il comando Sleep Dial una sola volta. La sveglia verrà creata nell’app Orologio.</div>
+    <div class="status" id="countdown" aria-live="off"><strong>Prossimo risveglio</strong><span id="remaining"></span></div><div class="status" id="nativeStatus" aria-live="polite"><strong>Sveglia Apple · v4.2</strong>Configura il comando Sleep Dial una sola volta. La sveglia verrà creata nell’app Orologio.</div>
 
     <button class="primary" id="activateNative">🔔 Attiva sveglia iPhone</button><button class="secondary" id="sleepNow">☾ Vado a dormire adesso</button><button class="secondary" id="cancelNative">Disattiva sveglie Sleep Dial</button><button class="secondary" id="confirmNative" hidden>Conferma dopo aver controllato Orologio</button><button class="secondary" id="setupNative">Configura Comandi Rapidi</button>
     <button class="secondary" id="saveRoutine">Salva orario preferito</button>
@@ -269,7 +258,7 @@ body{min-height:100vh}
   </div>
 </div>
 
-<script>
+<dialog id="editSheet" aria-labelledby="editTitle"><div class="sheetGrip"></div><div class="sheetHead"><h2 id="editTitle"></h2><button class="sheetClose" id="editClose" aria-label="Annulla">×</button></div><p class="sheetDesc" id="editDesc"></p><div class="sheetPick"><div><label for="editHour">Ore</label><button data-adjust="60" aria-label="Aggiungi un'ora">+</button><select id="editHour"></select><button data-adjust="-60" aria-label="Togli un'ora">−</button></div><span class="sheetColon">:</span><div><label for="editMinute">Minuti</label><button data-adjust="1" aria-label="Aggiungi un minuto">+</button><select id="editMinute"></select><button data-adjust="-1" aria-label="Togli un minuto">−</button></div></div><div class="sheetQuick" id="editQuick"></div><div class="sheetPreview" id="editPreview" aria-live="polite"></div><div class="sheetActions"><button id="editCancel" class="sheetCancel">Annulla</button><button id="editApply" class="primary">Conferma</button></div></dialog><script>
 const DAY = 1440;
 const state = {
   bed: 60,
@@ -314,6 +303,7 @@ function updateUI(){
   $('bedHandle').setAttribute('transform', `translate(${bx} ${by})`);
   $('wakeHandle').setAttribute('transform', `translate(${wx} ${wy})`);
   $('centerValue').textContent = state.duration % 60 === 0 ? `${state.duration/60}h` : `${Math.floor(state.duration/60)}h ${state.duration%60}m`;
+  $('centerValue').classList.toggle('compact',state.duration%60!==0);
   $('centerRange').textContent = `Da ${fmt(state.bed)} a ${fmt(end)}`;
   $('bedValue').textContent = fmt(state.bed);
   $('wakeValue').textContent = fmt(end);
@@ -365,7 +355,7 @@ dial.addEventListener('pointermove', e => {
   const p = angleMinute(e);
   if(drag.mode === 'wake'){
     const d = mod(p.minute - state.bed);
-    if(d >= 90 && d <= 960) state.duration = snapped(d);
+    if(d >= 1 && d <= 1439) state.duration = Math.max(1,Math.min(1439,snapped(d)));
   } else if(drag.mode === 'arc'){
     let delta = mod(p.minute - drag.startMinute + 720) - 720;
     state.bed = snapped(drag.bedAtStart + delta);
@@ -379,7 +369,7 @@ dial.addEventListener('pointermove', e => {
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
   e.preventDefault();
   const delta = ['ArrowRight','ArrowUp'].includes(e.key) ? Number($('precision').value) : -Number($('precision').value);
-  if(id==='bedHandle') state.bed = mod(state.bed + delta); else state.duration = Math.max(90, Math.min(960, state.duration + delta));
+  if(id==='bedHandle') state.bed = mod(state.bed + delta); else state.duration = Math.max(1, Math.min(1439, state.duration + delta));
   updateUI();
 }));
 $('durationRange').addEventListener('input', e => { state.duration = Number(e.target.value); updateUI(); });
@@ -401,7 +391,7 @@ renderStaticDial();
 setAccent(state.accent);
 updateUI();
 
-try {const saved=JSON.parse(localStorage.getItem('sleepDial4')||'null');if(saved){if(Number.isFinite(saved.bed))state.bed=mod(saved.bed);if(Number.isFinite(saved.duration))state.duration=Math.max(90,Math.min(960,saved.duration));if(/^#[0-9a-f]{6}$/i.test(saved.accent))setAccent(saved.accent);updateUI();}}catch(e){}
+try {const saved=JSON.parse(localStorage.getItem('sleepDial4')||'null');if(saved){if(Number.isFinite(saved.bed))state.bed=mod(saved.bed);if(Number.isFinite(saved.duration))state.duration=Math.max(1,Math.min(1439,saved.duration));if(/^#[0-9a-f]{6}$/i.test(saved.accent))setAccent(saved.accent);updateUI();}}catch(e){}
 function savePrefs(){try{localStorage.setItem('sleepDial4',JSON.stringify({bed:state.bed,duration:state.duration,accent:state.accent}));return true;}catch(e){return false;}}
 $('saveRoutine').onclick=()=>{$('nativeStatus').textContent=savePrefs()?'Orario preferito salvato su questo dispositivo.':'Salvataggio locale non disponibile.';};
 $('setupNative').onclick=()=>{location.href='shortcuts://create-shortcut';};
@@ -419,6 +409,21 @@ $('activateNative').onclick=()=>{requestedAlarm=nextWake();pendingCancel=false;s
 $('cancelNative').onclick=()=>{if(!confirm('Disattivare solo le sveglie chiamate Sleep Dial? Il comando Sleep Dial Stop deve essere configurato.'))return;pendingCancel=true;requestedAlarm=null;$('confirmNative').hidden=false;$('confirmNative').textContent='Confermo: sveglie disattivate in Orologio';$('nativeStatus').textContent='Controlla in Orologio che le sveglie Sleep Dial siano disattivate.';runNative('Sleep Dial Stop',null);};
 $('confirmNative').onclick=()=>{if(!pendingCancel&&!requestedAlarm)return;confirmedAlarm=pendingCancel?null:requestedAlarm;try{localStorage.setItem('sleepDialConfirmed',JSON.stringify(confirmedAlarm));}catch(e){}$('nativeStatus').textContent=pendingCancel?'Disattivazione confermata da te.':'Sveglia confermata da te per '+new Date(confirmedAlarm).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.';$('confirmNative').hidden=true;pendingCancel=false;requestedAlarm=null;countdown();};
 countdown();setInterval(countdown,1000);document.addEventListener('visibilitychange',countdown);
+
+let editMode='bed',draft=0,editOrigin=null;
+const ed=$('editSheet');
+function fillSelect(el,n){el.replaceChildren();for(let i=0;i<n;i++){const o=document.createElement('option');o.value=i;o.textContent=String(i).padStart(2,'0');el.append(o);}}
+fillSelect($('editHour'),24);fillSelect($('editMinute'),60);
+function proposal(){if(editMode==='bed')return {bed:draft,duration:state.duration};if(editMode==='wake')return {bed:mod(draft-state.duration),duration:state.duration};return {bed:state.bed,duration:draft};}
+function showDraft(){ $('editHour').value=Math.floor(draft/60);$('editMinute').value=draft%60;const p=proposal();$('editApply').disabled=p.duration<1; $('editPreview').textContent=p.duration<1?'Seleziona almeno 1 minuto.':'Sonno '+fmt(p.bed)+' → '+fmt(p.bed+p.duration)+' · '+durationText(p.duration);}
+function adjustDraft(n){draft=editMode==='cycle'?Math.max(1,Math.min(1439,draft+n)):mod(draft+n);showDraft();}
+function openEdit(mode,origin){editOrigin=origin;editMode=mode;draft=mode==='bed'?mod(state.bed):mode==='wake'?mod(state.bed+state.duration):state.duration;$('editTitle').textContent={bed:'Ora di andare a dormire',wake:'Ora di sveglia',cycle:'Durata del sonno'}[mode];$('editDesc').textContent={bed:'Modifica l’inizio: il risveglio si sposta mantenendo la durata.',wake:'Modifica il risveglio: l’inizio si sposta mantenendo la durata.',cycle:'Modifica la durata: l’inizio resta fisso e il risveglio si aggiorna.'}[mode];$('editQuick').replaceChildren();for(const n of (mode==='cycle'?[360,420,480,540]:[-5,-1,1,5])){const b=document.createElement('button');b.textContent=mode==='cycle'?n/60+'h':(n>0?'+':'')+n+' min';b.onclick=()=>{if(mode==='cycle'){draft=n;showDraft();}else adjustDraft(n);};$('editQuick').append(b);}showDraft();ed.showModal();}
+document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(b.dataset.edit,b));
+document.querySelectorAll('[data-adjust]').forEach(b=>b.onclick=()=>adjustDraft(Number(b.dataset.adjust)));
+for(const id of ['editHour','editMinute'])$(id).onchange=()=>{draft=Number($('editHour').value)*60+Number($('editMinute').value);showDraft();};
+$('editClose').onclick=$('editCancel').onclick=()=>ed.close();
+ed.addEventListener('close',()=>editOrigin?.focus());
+$('editApply').onclick=()=>{const p=proposal();if(p.duration<1)return;state.bed=p.bed;state.duration=p.duration;updateUI();savePrefs();countdown();$('nativeStatus').textContent='Orario modificato. Premi Attiva sveglia iPhone per aggiornare la sveglia in Orologio.';ed.close();};
 </script>
 </body>
 </html>
